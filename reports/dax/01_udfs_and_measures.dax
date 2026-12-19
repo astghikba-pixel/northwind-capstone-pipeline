@@ -1,0 +1,150 @@
+// =====================================================================
+// Northwind Executive Dashboard - DAX UDFs + explicit measures
+// HOW TO USE: Power BI Desktop -> DAX query view -> new tab -> paste all
+// -> click "Update model with changes" (adds every FUNCTION and MEASURE
+// to the model at once) -> Run to see the test result at the bottom.
+// Requires: an empty table named _Measures (Home -> Enter data -> Load)
+// and the dw tables loaded with the relationships from the build guide.
+// =====================================================================
+DEFINE
+    // ------------------------- DAX UDFs ------------------------------
+    /// Percent change between two values (blank-safe)
+    FUNCTION fn_PctChange = (
+            currentValue : NUMERIC,
+            previousValue : NUMERIC
+        ) =>
+        DIVIDE ( currentValue - previousValue, previousValue )
+
+    /// 1 if the value is more than zLimit standard deviations from the mean
+    FUNCTION fn_IsOutlier = (
+            value : NUMERIC,
+            meanValue : NUMERIC,
+            stdDev : NUMERIC,
+            zLimit : NUMERIC
+        ) =>
+        IF (
+            NOT ISBLANK ( value ) && stdDev > 0
+                && ABS ( value - meanValue ) > zLimit * stdDev,
+            1,
+            0
+        )
+
+    /// Discount band label used by a calculated column
+    FUNCTION fn_DiscountBand = (
+            discountRate : NUMERIC
+        ) =>
+        SWITCH (
+            TRUE (),
+            discountRate <= 0, "0% (full price)",
+            discountRate <= 0.10, "1-10%",
+            discountRate <= 0.20, "11-20%",
+            "21-25%"
+        )
+
+    /// Semester-to-date (H1 = Jan-Jun, H2 = Jul-Dec) of any measure
+    FUNCTION fn_SemesterToDate = (
+            measureExpr : EXPR,
+            dateColumn : COLUMNREF
+        ) =>
+        VAR LastDateInContext = MAX ( dateColumn )
+        VAR SemesterStart =
+            DATE ( YEAR ( LastDateInContext ), IF ( MONTH ( LastDateInContext ) <= 6, 1, 7 ), 1 )
+        RETURN
+            IF (
+                NOT ISBLANK ( LastDateInContext ),
+                CALCULATE ( measureExpr, DATESBETWEEN ( dateColumn, SemesterStart, LastDateInContext ) )
+            )
+
+    // ------------------------- Core KPIs -----------------------------
+    MEASURE '_Measures'[Total Net Sales] = SUM ( fact_sales[net_amount] )
+    MEASURE '_Measures'[Gross Sales] = SUM ( fact_sales[gross_amount] )
+    MEASURE '_Measures'[Total Discount] = SUM ( fact_sales[discount_amount] )
+    MEASURE '_Measures'[Discount %] = DIVIDE ( [Total Discount], [Gross Sales] )
+    MEASURE '_Measures'[Orders] = DISTINCTCOUNT ( fact_sales[order_id] )
+    MEASURE '_Measures'[Active Customers] = DISTINCTCOUNT ( fact_sales[customer_key] )
+    MEASURE '_Measures'[Units Sold] = SUM ( fact_sales[quantity] )
+    MEASURE '_Measures'[Avg Order Value] = DIVIDE ( [Total Net Sales], [Orders] )
+    MEASURE '_Measures'[Avg Units per Line] = AVERAGE ( fact_sales[quantity] )
+    MEASURE '_Measures'[Freight Cost] = SUM ( fact_sales[freight_allocated] )
+    MEASURE '_Measures'[Freight % of Sales] = DIVIDE ( [Freight Cost], [Total Net Sales] )
+
+    // ------------------------- Operations ----------------------------
+    MEASURE '_Measures'[Shipped Orders] =
+        CALCULATE ( DISTINCTCOUNT ( fact_sales[order_id] ), fact_sales[is_shipped] = 1 )
+    MEASURE '_Measures'[Late Orders] =
+        CALCULATE ( DISTINCTCOUNT ( fact_sales[order_id] ), fact_sales[is_late] = 1 )
+    MEASURE '_Measures'[Late Delivery %] = DIVIDE ( [Late Orders], [Shipped Orders] )
+    MEASURE '_Measures'[Avg Days to Ship] =
+        AVERAGEX (
+            VALUES ( fact_sales[order_id] ),
+            CALCULATE ( MAX ( fact_sales[days_to_ship] ) )
+        )
+    MEASURE '_Measures'[Net Sales by Ship Date] =
+        CALCULATE (
+            [Total Net Sales],
+            USERELATIONSHIP ( fact_sales[shipped_date_key], dim_date[date_key] )
+        )
+
+    // ------------------------- Time intelligence ---------------------
+    MEASURE '_Measures'[Sales YTD] = TOTALYTD ( [Total Net Sales], dim_date[full_date] )
+    MEASURE '_Measures'[Sales PY] =
+        CALCULATE ( [Total Net Sales], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+    MEASURE '_Measures'[Sales PY YTD] =
+        CALCULATE ( [Sales YTD], SAMEPERIODLASTYEAR ( dim_date[full_date] ) )
+    MEASURE '_Measures'[Sales YoY %] = fn_PctChange ( [Total Net Sales], [Sales PY] )
+    MEASURE '_Measures'[Sales YTD YoY %] = fn_PctChange ( [Sales YTD], [Sales PY YTD] )
+    MEASURE '_Measures'[Sales STD] = fn_SemesterToDate ( [Total Net Sales], dim_date[full_date] )
+    MEASURE '_Measures'[Sales 3M Rolling Avg] =
+        VAR LastDate = MAX ( dim_date[full_date] )
+        RETURN
+            DIVIDE (
+                CALCULATE (
+                    [Total Net Sales],
+                    DATESINPERIOD ( dim_date[full_date], LastDate, -3, MONTH )
+                ),
+                3
+            )
+
+    // ------------------------- Outlier highlighting ------------------
+    MEASURE '_Measures'[Monthly Sales Outlier] =
+        VAR MonthlySales =
+            ADDCOLUMNS (
+                ALLSELECTED ( dim_date[year_month] ),
+                "@Sales", [Total Net Sales]
+            )
+        VAR MeanSales = AVERAGEX ( MonthlySales, [@Sales] )
+        VAR SdSales = STDEVX.P ( MonthlySales, [@Sales] )
+        RETURN
+            fn_IsOutlier ( [Total Net Sales], MeanSales, SdSales, 1.5 )
+    MEASURE '_Measures'[Outlier Color] =
+        IF ( [Monthly Sales Outlier] = 1, "#E07A5F", "#1B365D" )
+
+    // ------------------------- Dynamic titles ------------------------
+    MEASURE '_Measures'[Title Executive] =
+        "Northwind Executive Summary - "
+            & IF (
+                HASONEVALUE ( dim_date[year] ),
+                "Year " & VALUES ( dim_date[year] ),
+                "All years"
+            )
+            & IF (
+                HASONEVALUE ( dim_customer[continent] ),
+                " | " & VALUES ( dim_customer[continent] ),
+                ""
+            )
+    MEASURE '_Measures'[Title Monthly Trend] =
+        "Monthly net sales: " & FORMAT ( [Total Net Sales], "#,0" )
+            & " total, " & FORMAT ( [Sales YoY %], "+0.0%;-0.0%" ) & " vs previous year"
+
+// Quick test: yearly KPIs (expected net sales total = 1,265,793.04)
+EVALUATE
+SUMMARIZECOLUMNS (
+    dim_date[year],
+    "Net Sales", [Total Net Sales],
+    "Orders", [Orders],
+    "Avg Order Value", [Avg Order Value],
+    "Discount %", [Discount %],
+    "Late Delivery %", [Late Delivery %],
+    "Sales YoY %", [Sales YoY %]
+)
+ORDER BY dim_date[year]

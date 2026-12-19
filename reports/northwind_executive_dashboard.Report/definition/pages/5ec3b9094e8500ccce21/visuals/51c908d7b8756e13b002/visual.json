@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "51c908d7b8756e13b002",
+  "position": {
+    "x": 0,
+    "y": 0,
+    "z": 0,
+    "height": 443.85592611595689,
+    "width": 529.6008209338122,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "slicer",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Discount Cap"
+                    }
+                  },
+                  "Property": "Discount Cap"
+                }
+              },
+              "queryRef": "Discount Cap.Discount Cap",
+              "nativeQueryRef": "Discount Cap",
+              "active": true
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

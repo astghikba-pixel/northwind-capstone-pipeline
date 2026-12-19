@@ -1,0 +1,45 @@
+{
+  "name": "Northwind Executive",
+  "dataColors": ["#1B365D", "#008080", "#E07A5F", "#4A777A", "#F2CC8F", "#81B29A", "#3D405B", "#A8DADC"],
+  "foreground": "#222222",
+  "foregroundNeutralSecondary": "#555555",
+  "foregroundNeutralTertiary": "#8A8A8A",
+  "background": "#FFFFFF",
+  "backgroundLight": "#F5F6FA",
+  "backgroundNeutral": "#E0E0E0",
+  "tableAccent": "#1B365D",
+  "good": "#2E7D32",
+  "neutral": "#F2CC8F",
+  "bad": "#E07A5F",
+  "maximum": "#1B365D",
+  "center": "#A8DADC",
+  "minimum": "#F5F6FA",
+  "textClasses": {
+    "title":   { "fontFace": "Segoe UI Semibold", "fontSize": 12, "color": "#222222" },
+    "header":  { "fontFace": "Segoe UI Semibold", "fontSize": 14, "color": "#1B365D" },
+    "callout": { "fontFace": "Segoe UI", "fontSize": 24, "color": "#1B365D" },
+    "label":   { "fontFace": "Segoe UI", "fontSize": 10, "color": "#555555" }
+  },
+  "visualStyles": {
+    "page": {
+      "*": {
+        "background": [
+          { "color": { "solid": { "color": "#F5F6FA" } }, "transparency": 0 }
+        ]
+      }
+    },
+    "*": {
+      "*": {
+        "background": [
+          { "show": true, "color": { "solid": { "color": "#FFFFFF" } }, "transparency": 0 }
+        ],
+        "border": [
+          { "show": true, "color": { "solid": { "color": "#E0E0E0" } }, "radius": 6 }
+        ],
+        "dropShadow": [
+          { "show": false }
+        ]
+      }
+    }
+  }
+}

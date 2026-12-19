@@ -1,0 +1,114 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "cc014c12c5564059a944",
+  "position": {
+    "x": 22.697178040020521,
+    "y": 0,
+    "z": 0,
+    "height": 423.68065674704974,
+    "width": 587.60472036942019,
+    "tabOrder": 0
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "t_ShipperScorecard"
+                        }
+                      },
+                      "Property": "Avg Days to Ship"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(t_ShipperScorecard.Avg Days to Ship)",
+              "nativeQueryRef": "Сумма Avg Days to Ship"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "t_ShipperScorecard"
+                    }
+                  },
+                  "Property": "company_name"
+                }
+              },
+              "queryRef": "t_ShipperScorecard.company_name",
+              "nativeQueryRef": "company_name"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "t_ShipperScorecard"
+                        }
+                      },
+                      "Property": "Freight"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(t_ShipperScorecard.Freight)",
+              "nativeQueryRef": "Сумма Freight"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "t_ShipperScorecard"
+                        }
+                      },
+                      "Property": "Late %"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(t_ShipperScorecard.Late %)",
+              "nativeQueryRef": "Сумма Late %"
+            },
+            {
+              "field": {
+                "Aggregation": {
+                  "Expression": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "t_ShipperScorecard"
+                        }
+                      },
+                      "Property": "Shipped Orders"
+                    }
+                  },
+                  "Function": 0
+                }
+              },
+              "queryRef": "Sum(t_ShipperScorecard.Shipped Orders)",
+              "nativeQueryRef": "Сумма Shipped Orders"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.16.0/schema.json",
+  "name": "35b69a9b48943ba37365",
+  "position": {
+    "x": 529.6008209338122,
+    "y": 0,
+    "z": 1000,
+    "height": 486.72837352488455,
+    "width": 562.38563365828622,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fact_sales"
+                    }
+                  },
+                  "Property": "c_discount_band"
+                }
+              },
+              "queryRef": "fact_sales.c_discount_band",
+              "nativeQueryRef": "c_discount_band",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Avg Units per Line"
+                }
+              },
+              "queryRef": "_Measures.Avg Units per Line",
+              "nativeQueryRef": "Avg Units per Line"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}
